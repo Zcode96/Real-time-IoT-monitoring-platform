@@ -1,8 +1,9 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { AlertTriangle, Bell } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { AlertTriangle, Bell, CheckCircle2, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface Alert {
@@ -16,46 +17,74 @@ interface AlertsPanelProps {
 }
 
 export function AlertsPanel({ alerts }: AlertsPanelProps) {
+  const recentAlerts = alerts.slice(0, 10)
+
   return (
-    <Card className="bg-card">
+    <Card className="glass glass-hover">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-4 w-4" />
-              Alerts
-            </CardTitle>
-            <CardDescription>Real-time threshold alerts</CardDescription>
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10">
+              <Bell className="h-4 w-4 text-amber-400" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Alerts</CardTitle>
+              <p className="text-xs text-muted-foreground">Threshold notifications</p>
+            </div>
           </div>
           {alerts.length > 0 && (
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-xs font-medium text-white">
+            <Badge className="bg-amber-500 text-white hover:bg-amber-600">
               {alerts.length > 99 ? "99+" : alerts.length}
-            </span>
+            </Badge>
           )}
         </div>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-[200px] pr-4">
+        <ScrollArea className="h-[220px] pr-4">
           {alerts.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              No alerts at this time
+            <div className="flex h-full flex-col items-center justify-center gap-3 py-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10">
+                <CheckCircle2 className="h-6 w-6 text-emerald-400" />
+              </div>
+              <div>
+                <p className="font-medium text-foreground">All Clear</p>
+                <p className="text-sm text-muted-foreground">No active alerts</p>
+              </div>
             </div>
           ) : (
-            <div className="space-y-3">
-              {alerts.map((alert, index) => (
+            <div className="space-y-2">
+              {recentAlerts.map((alert, index) => (
                 <div
                   key={`${alert.sensorId}-${index}`}
                   className={cn(
-                    "flex items-start gap-3 rounded-lg border p-3 transition-colors",
-                    index === 0 && "border-amber-500/50 bg-amber-500/5"
+                    "group relative overflow-hidden rounded-lg border border-border/50 bg-muted/30 p-3 transition-all hover:bg-muted/50",
+                    index === 0 && "border-amber-500/30 bg-amber-500/5"
                   )}
                 >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium leading-tight">{alert.message}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {new Date(alert.timestamp).toLocaleTimeString()}
-                    </p>
+                  {/* New indicator for latest alert */}
+                  {index === 0 && (
+                    <div className="absolute left-0 top-0 h-full w-0.5 bg-amber-500" />
+                  )}
+                  
+                  <div className="flex items-start gap-3">
+                    <div className={cn(
+                      "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                      index === 0 ? "bg-amber-500/20" : "bg-muted"
+                    )}>
+                      <AlertTriangle className={cn(
+                        "h-3.5 w-3.5",
+                        index === 0 ? "text-amber-400" : "text-muted-foreground"
+                      )} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium leading-tight text-foreground">
+                        {alert.message}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        {new Date(alert.timestamp).toLocaleTimeString()}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}

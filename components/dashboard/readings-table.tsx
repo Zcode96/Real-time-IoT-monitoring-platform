@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -13,9 +13,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpDown, Search, RefreshCw } from "lucide-react"
+import { ArrowUpDown, Search, RefreshCw, Table2, Download, Filter } from "lucide-react"
 import type { Sensor, SensorReading } from "@/lib/types"
 import { SENSOR_CONFIG } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 interface ReadingsTableProps {
   sensors: Sensor[]
@@ -107,66 +108,95 @@ export function ReadingsTable({ sensors, liveReadings }: ReadingsTableProps) {
   }
 
   return (
-    <Card className="bg-card">
-      <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>Readings Log</CardTitle>
-            <CardDescription>Recent sensor readings with search and sort</CardDescription>
+    <Card className="glass glass-hover overflow-hidden">
+      <CardHeader className="border-b border-border/50 pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10">
+              <Table2 className="h-5 w-5 text-violet-400" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Data Logs</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {filteredReadings.length} entries
+              </p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:flex-none">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search sensors..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8 w-[200px]"
+                className="h-9 w-full bg-muted/50 pl-9 sm:w-[200px]"
               />
             </div>
-            <Button variant="outline" size="icon" onClick={fetchReadings} disabled={isLoading}>
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="gap-2 bg-muted/50"
+            >
+              <Filter className="h-4 w-4" />
+              <span className="hidden sm:inline">Filter</span>
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="gap-2 bg-muted/50"
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Export</span>
+            </Button>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-9 w-9 bg-muted/50"
+              onClick={fetchReadings} 
+              disabled={isLoading}
+            >
+              <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
             </Button>
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="rounded-md border">
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>
+              <TableRow className="border-border/50 hover:bg-transparent">
+                <TableHead className="w-[200px]">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="-ml-3 h-8"
+                    className="-ml-3 h-8 gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     onClick={() => handleSort("sensorId")}
                   >
                     Sensor
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                    <ArrowUpDown className="h-3.5 w-3.5" />
                   </Button>
                 </TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>
+                <TableHead className="w-[100px]">Type</TableHead>
+                <TableHead className="w-[150px]">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="-ml-3 h-8"
+                    className="-ml-3 h-8 gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     onClick={() => handleSort("value")}
                   >
                     Value
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                    <ArrowUpDown className="h-3.5 w-3.5" />
                   </Button>
                 </TableHead>
                 <TableHead>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="-ml-3 h-8"
+                    className="-ml-3 h-8 gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
                     onClick={() => handleSort("timestamp")}
                   >
                     Timestamp
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
+                    <ArrowUpDown className="h-3.5 w-3.5" />
                   </Button>
                 </TableHead>
               </TableRow>
@@ -174,31 +204,58 @@ export function ReadingsTable({ sensors, liveReadings }: ReadingsTableProps) {
             <TableBody>
               {filteredReadings.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                    No readings found.
+                  <TableCell colSpan={4} className="h-32 text-center">
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                      <Table2 className="h-8 w-8 opacity-50" />
+                      <p>No readings found</p>
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredReadings.map((reading, index) => {
                   const sensorType = getSensorType(reading.sensorId)
+                  const config = SENSOR_CONFIG[sensorType]
+                  const isRecent = Date.now() - new Date(reading.timestamp).getTime() < 5000
+                  
                   return (
-                    <TableRow key={`${reading.sensorId}-${reading.timestamp}-${index}`}>
-                      <TableCell className="font-medium">{getSensorName(reading.sensorId)}</TableCell>
+                    <TableRow 
+                      key={`${reading.sensorId}-${reading.timestamp}-${index}`}
+                      className={cn(
+                        "border-border/30 transition-colors",
+                        isRecent && "bg-primary/5"
+                      )}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div 
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: config.color }}
+                          />
+                          <span className="font-medium">{getSensorName(reading.sensorId)}</span>
+                          {isRecent && (
+                            <Badge className="h-5 bg-emerald-500/10 text-[10px] text-emerald-400 hover:bg-emerald-500/10">
+                              LIVE
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <Badge
                           variant="outline"
-                          style={{
-                            borderColor: SENSOR_CONFIG[sensorType].color,
-                            color: SENSOR_CONFIG[sensorType].color,
-                          }}
+                          className="border-border/50 bg-muted/30 capitalize"
                         >
                           {sensorType}
                         </Badge>
                       </TableCell>
-                      <TableCell className="tabular-nums">
-                        {reading.value.toFixed(2)} {getSensorUnit(reading.sensorId)}
+                      <TableCell>
+                        <span className="font-mono font-medium tabular-nums">
+                          {reading.value.toFixed(2)}
+                        </span>
+                        <span className="ml-1 text-muted-foreground">
+                          {getSensorUnit(reading.sensorId)}
+                        </span>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="font-mono text-sm text-muted-foreground">
                         {new Date(reading.timestamp).toLocaleString()}
                       </TableCell>
                     </TableRow>

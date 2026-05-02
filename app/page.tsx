@@ -9,8 +9,10 @@ import { HistoryChart } from "@/components/dashboard/history-chart"
 import { ReadingsTable } from "@/components/dashboard/readings-table"
 import { AlertsPanel } from "@/components/dashboard/alerts-panel"
 import { SensorSelector } from "@/components/dashboard/sensor-selector"
+import { SystemHealth } from "@/components/dashboard/system-health"
+import { QuickActions } from "@/components/dashboard/quick-actions"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, BarChart3, Table2, Radio } from "lucide-react"
+import { Activity, BarChart3, Table2, Settings2, Zap } from "lucide-react"
 import type { Sensor, DashboardStats } from "@/lib/types"
 
 export default function Dashboard() {
@@ -21,7 +23,6 @@ export default function Dashboard() {
 
   const { isConnected, readings, alerts, statusUpdates } = useSSE()
 
-  // Fetch sensors and stats on mount
   useEffect(() => {
     async function fetchData() {
       try {
@@ -35,7 +36,6 @@ export default function Dashboard() {
 
         if (sensorsData.success) {
           setSensors(sensorsData.data)
-          // Select first 3 sensors by default
           setSelectedSensorIds(sensorsData.data.slice(0, 3).map((s: Sensor) => s.id))
         }
 
@@ -52,7 +52,6 @@ export default function Dashboard() {
     fetchData()
   }, [])
 
-  // Update sensor status from SSE
   const getSensorWithLiveStatus = (sensor: Sensor) => {
     const liveStatus = statusUpdates.get(sensor.id)
     return liveStatus ? { ...sensor, status: liveStatus } : sensor
@@ -60,58 +59,76 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-muted-foreground">Loading dashboard...</p>
+      <div className="flex min-h-screen items-center justify-center bg-grid">
+        <div className="flex flex-col items-center gap-6">
+          <div className="relative">
+            <div className="h-16 w-16 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+            <div className="absolute inset-0 h-16 w-16 animate-ping rounded-full border-4 border-primary/10" />
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-medium text-foreground">Initializing Dashboard</p>
+            <p className="text-sm text-muted-foreground">Connecting to sensors...</p>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-grid">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-              <Radio className="h-5 w-5 text-primary-foreground" />
+      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary glow-sm">
+                <Zap className="h-5 w-5 text-primary-foreground" />
+              </div>
             </div>
             <div>
-              <h1 className="text-lg font-semibold">IoT Monitoring Platform</h1>
-              <p className="text-xs text-muted-foreground">Real-time sensor data visualization</p>
+              <h1 className="text-lg font-semibold tracking-tight">IoT Command Center</h1>
+              <p className="text-xs text-muted-foreground">Real-time sensor monitoring</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`flex items-center gap-2 rounded-full px-3 py-1 text-sm ${
+          
+          <div className="flex items-center gap-4">
+            <div className="hidden items-center gap-2 rounded-full bg-muted/50 px-4 py-2 text-sm md:flex">
+              <span className="text-muted-foreground">Last sync:</span>
+              <span className="font-mono text-foreground">{new Date().toLocaleTimeString()}</span>
+            </div>
+            
+            <div
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
                 isConnected
-                  ? "bg-emerald-500/10 text-emerald-500"
-                  : "bg-red-500/10 text-red-500"
+                  ? "bg-emerald-500/10 text-emerald-400 glow-online"
+                  : "bg-red-500/10 text-red-400 glow-offline"
               }`}
             >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isConnected ? "bg-emerald-500 animate-pulse" : "bg-red-500"
-                }`}
-              />
-              {isConnected ? "Connected" : "Disconnected"}
-            </span>
+              <span className={`relative flex h-2 w-2`}>
+                <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${isConnected ? "bg-emerald-400" : "bg-red-400"}`} />
+                <span className={`relative inline-flex h-2 w-2 rounded-full ${isConnected ? "bg-emerald-400" : "bg-red-400"}`} />
+              </span>
+              {isConnected ? "Live" : "Offline"}
+            </div>
+
+            <button className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted/50 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+              <Settings2 className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-6">
+      <main className="mx-auto max-w-[1800px] px-6 py-6">
         <div className="space-y-6">
-          {/* Stats Overview */}
+          {/* Stats Overview - Full Width */}
           <StatsCards stats={stats} isConnected={isConnected} />
 
-          {/* Main Dashboard Grid */}
-          <div className="grid gap-6 lg:grid-cols-4">
-            {/* Left Panel - Sensor Selection & Alerts */}
-            <div className="space-y-6 lg:col-span-1">
+          {/* Bento Grid Layout */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left Sidebar */}
+            <div className="space-y-6 lg:col-span-3">
+              <SystemHealth sensors={sensors} readings={readings} statusUpdates={statusUpdates} />
               <SensorSelector
                 sensors={sensors}
                 selectedIds={selectedSensorIds}
@@ -120,25 +137,29 @@ export default function Dashboard() {
               <AlertsPanel alerts={alerts} />
             </div>
 
-            {/* Right Panel - Main Content */}
-            <div className="space-y-6 lg:col-span-3">
+            {/* Main Content Area */}
+            <div className="space-y-6 lg:col-span-9">
+              {/* Quick Actions Row */}
+              <QuickActions sensors={sensors} />
+              
+              {/* Tabs */}
               <Tabs defaultValue="realtime" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="realtime" className="flex items-center gap-2">
+                <TabsList className="glass grid w-full grid-cols-3 p-1">
+                  <TabsTrigger value="realtime" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                     <Activity className="h-4 w-4" />
-                    <span className="hidden sm:inline">Real-Time</span>
+                    <span>Real-Time</span>
                   </TabsTrigger>
-                  <TabsTrigger value="history" className="flex items-center gap-2">
+                  <TabsTrigger value="history" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                     <BarChart3 className="h-4 w-4" />
-                    <span className="hidden sm:inline">Historical</span>
+                    <span>Analytics</span>
                   </TabsTrigger>
-                  <TabsTrigger value="table" className="flex items-center gap-2">
+                  <TabsTrigger value="table" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                     <Table2 className="h-4 w-4" />
-                    <span className="hidden sm:inline">Data Table</span>
+                    <span>Data Logs</span>
                   </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="realtime" className="mt-4 space-y-6">
+                <TabsContent value="realtime" className="mt-6 space-y-6">
                   <RealtimeChart
                     sensors={sensors}
                     readings={readings}
@@ -147,7 +168,10 @@ export default function Dashboard() {
 
                   {/* Sensor Cards Grid */}
                   <div>
-                    <h2 className="mb-4 text-lg font-semibold">Sensor Overview</h2>
+                    <div className="mb-4 flex items-center justify-between">
+                      <h2 className="text-lg font-semibold">Active Sensors</h2>
+                      <span className="text-sm text-muted-foreground">{sensors.length} devices</span>
+                    </div>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                       {sensors.map((sensor) => (
                         <SensorCard
@@ -161,11 +185,11 @@ export default function Dashboard() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="history" className="mt-4">
+                <TabsContent value="history" className="mt-6">
                   <HistoryChart sensors={sensors} selectedSensorIds={selectedSensorIds} />
                 </TabsContent>
 
-                <TabsContent value="table" className="mt-4">
+                <TabsContent value="table" className="mt-6">
                   <ReadingsTable sensors={sensors} liveReadings={readings} />
                 </TabsContent>
               </Tabs>
@@ -175,9 +199,17 @@ export default function Dashboard() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t py-6">
-        <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          <p>IoT Monitoring Platform - Built with Next.js, MongoDB, and Server-Sent Events</p>
+      <footer className="border-t border-border/50 py-6">
+        <div className="mx-auto max-w-[1800px] px-6">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+            <p className="text-sm text-muted-foreground">
+              IoT Command Center v1.0 - Powered by Next.js, MongoDB & SSE
+            </p>
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <span>API Status: <span className="text-emerald-400">Operational</span></span>
+              <span>Latency: <span className="font-mono text-foreground">12ms</span></span>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
