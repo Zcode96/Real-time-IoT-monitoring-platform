@@ -1,35 +1,39 @@
-# Real-time-IoT-monitoring-platform
+# Real-Time IoT Monitoring Platform
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+A dashboard for watching IoT sensor readings as they arrive. The server streams new readings to the browser with Server-Sent Events, and the dashboard shows live charts, sensor status cards, threshold alerts and a history view.
 
-## Built with v0
+**Live demo:** https://v0-real-time-iot-monitoring-platfor.vercel.app
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+## Features
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_Vk5y7p0vfEjOVCVlNo95KJDMsSs4)
+- Live readings pushed over Server-Sent Events (`/api/stream`), no polling
+- Sensor cards with current values and status
+- Real-time chart and a history chart for any sensor and time range
+- Threshold alerts panel
+- Table of recent readings with filters
+- REST endpoints for sensors, readings, history and summary stats
 
-## Getting Started
+## Tech stack
 
-First, run the development server:
+Next.js (App Router) · TypeScript · React · Recharts · Tailwind CSS · shadcn/ui · MongoDB driver
+
+## How it works
+
+The API routes under `app/api/` serve sensor data. By default the app generates realistic mock sensor data in memory (`lib/mock-data.ts`), so it runs with no database. `lib/mongodb.ts` holds the MongoDB connection and index setup for storing readings in a real database.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/sensors` | List sensors |
+| `GET /api/readings` | Readings, filtered by sensor and time |
+| `GET /api/history` | Readings over a time range for charts |
+| `GET /api/stats` | Summary statistics |
+| `GET /api/stream` | Server-Sent Events stream of new readings |
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-## Learn More
-
-To learn more, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
-
-<a href="https://v0.app/chat/api/kiro/clone/Zcode96/Real-time-IoT-monitoring-platform" alt="Open in Kiro"><img src="https://pdgvvgmkdvyeydso.public.blob.vercel-storage.com/open%20in%20kiro.svg?sanitize=true" /></a>
+Open http://localhost:3000. To use MongoDB, set `MONGODB_URI` and `MONGODB_DB` in a `.env.local` file.
